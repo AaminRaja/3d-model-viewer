@@ -1,29 +1,39 @@
 export default function ModelList({ models, selectedId, onSelect }) {
   if (!models.length) {
-    return <p style={{ color: '#888' }}>No models uploaded yet.</p>;
+    return (
+      <div style={styles.empty}>
+        <p style={{ margin: 0 }}>No models yet.</p>
+        <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+          Upload one from the admin dashboard to see it here.
+        </p>
+      </div>
+    );
   }
 
   return (
     <div style={styles.grid}>
-      {models.map((model) => (
-        <div
-          key={model._id}
-          onClick={() => onSelect(model)}
-          style={{
-            ...styles.card,
-            border:
-              selectedId === model._id ? '2px solid #4f46e5' : '2px solid transparent',
-          }}
-        >
-          <h4 style={{ margin: '0 0 4px' }}>{model.name}</h4>
-          {model.description && (
-            <p style={styles.desc}>{model.description}</p>
-          )}
-          <span style={styles.size}>
-            {(model.sizeInBytes / (1024 * 1024)).toFixed(2)} MB
-          </span>
-        </div>
-      ))}
+      {models.map((model) => {
+        const active = selectedId === model._id;
+        return (
+          <div
+            key={model._id}
+            onClick={() => onSelect(model)}
+            style={{
+              ...styles.card,
+              borderColor: active ? 'var(--accent)' : 'var(--border)',
+              background: active ? 'var(--panel-raised)' : 'var(--panel)',
+            }}
+          >
+            <span style={styles.tick} />
+            <span style={{ ...styles.tick, ...styles.tickRight }} />
+            <h4 style={styles.name}>{model.name}</h4>
+            {model.description && <p style={styles.desc}>{model.description}</p>}
+            <span style={styles.size}>
+              {(model.sizeInBytes / (1024 * 1024)).toFixed(2)} MB
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -31,24 +41,56 @@ export default function ModelList({ models, selectedId, onSelect }) {
 const styles = {
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
     gap: '12px',
   },
   card: {
-    background: '#fff',
+    position: 'relative',
+    border: '1px solid var(--border)',
     borderRadius: '8px',
-    padding: '12px',
+    padding: '14px 14px 12px',
     cursor: 'pointer',
-    boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
-    transition: 'border-color 0.2s',
+    transition: 'border-color 0.15s ease, background 0.15s ease',
+  },
+  tick: {
+    position: 'absolute',
+    top: '8px',
+    left: '8px',
+    width: '6px',
+    height: '6px',
+    borderTop: '1px solid var(--text-muted)',
+    borderLeft: '1px solid var(--text-muted)',
+    opacity: 0.5,
+  },
+  tickRight: {
+    left: 'auto',
+    right: '8px',
+    borderLeft: 'none',
+    borderRight: '1px solid var(--text-muted)',
+  },
+  name: {
+    fontSize: '0.95rem',
+    fontWeight: 600,
+    margin: '4px 0 4px',
   },
   desc: {
-    fontSize: '0.85rem',
-    color: '#666',
-    margin: '0 0 8px',
+    fontSize: '0.8rem',
+    color: 'var(--text-muted)',
+    margin: '0 0 10px',
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
   },
   size: {
-    fontSize: '0.75rem',
-    color: '#aaa',
+    fontFamily: 'var(--mono)',
+    fontSize: '0.72rem',
+    color: 'var(--text-muted)',
+  },
+  empty: {
+    border: '1px dashed var(--border)',
+    borderRadius: '8px',
+    padding: '32px',
+    textAlign: 'center',
   },
 };

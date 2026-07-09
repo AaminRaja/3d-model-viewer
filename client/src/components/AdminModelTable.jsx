@@ -24,66 +24,156 @@ export default function AdminModelTable({ models, onChange }) {
     onChange((prev) => prev.filter((m) => m._id !== id));
   }
 
+  if (!models.length) {
+    return (
+      <div style={styles.empty}>
+        <p style={{ margin: 0 }}>No models uploaded yet.</p>
+      </div>
+    );
+  }
+
   return (
-    <table style={styles.table}>
-      <thead>
-        <tr>
-          <th style={styles.th}>Name</th>
-          <th style={styles.th}>Description</th>
-          <th style={styles.th}>Size (MB)</th>
-          <th style={styles.th}>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {models.map((model) => (
-          <tr key={model._id}>
-            {editingId === model._id ? (
-              <>
-                <td style={styles.td}>
-                  <input value={editName} onChange={(e) => setEditName(e.target.value)} />
-                </td>
-                <td style={styles.td}>
-                  <input value={editDesc} onChange={(e) => setEditDesc(e.target.value)} />
-                </td>
-                <td style={styles.td}>{(model.sizeInBytes / (1024 * 1024)).toFixed(2)}</td>
-                <td style={styles.td}>
-                  <button onClick={() => saveEdit(model._id)}>Save</button>
-                  <button onClick={() => setEditingId(null)}>Cancel</button>
-                </td>
-              </>
-            ) : (
-              <>
-                <td style={styles.td}>{model.name}</td>
-                <td style={styles.td}>{model.description}</td>
-                <td style={styles.td}>{(model.sizeInBytes / (1024 * 1024)).toFixed(2)}</td>
-                <td style={styles.td}>
-                  <button onClick={() => startEdit(model)}>Edit</button>
-                  <button onClick={() => handleDelete(model._id)} style={{ color: 'red' }}>
-                    Delete
-                  </button>
-                </td>
-              </>
-            )}
+    <div style={styles.tableWrap}>
+      <table style={styles.table}>
+        <thead>
+          <tr>
+            <th style={styles.th}>Name</th>
+            <th style={styles.th}>Description</th>
+            <th style={styles.th}>Size</th>
+            <th style={{ ...styles.th, textAlign: 'right' }}>Actions</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {models.map((model) => (
+            <tr key={model._id}>
+              {editingId === model._id ? (
+                <>
+                  <td style={styles.td}>
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      style={styles.editInput}
+                    />
+                  </td>
+                  <td style={styles.td}>
+                    <input
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      style={styles.editInput}
+                    />
+                  </td>
+                  <td style={styles.td}>
+                    <span style={styles.mono}>
+                      {(model.sizeInBytes / (1024 * 1024)).toFixed(2)} MB
+                    </span>
+                  </td>
+                  <td style={{ ...styles.td, textAlign: 'right' }}>
+                    <button onClick={() => saveEdit(model._id)} style={styles.linkBtnAccent}>
+                      Save
+                    </button>
+                    <button onClick={() => setEditingId(null)} style={styles.linkBtn}>
+                      Cancel
+                    </button>
+                  </td>
+                </>
+              ) : (
+                <>
+                  <td style={styles.td}>{model.name}</td>
+                  <td style={{ ...styles.td, color: 'var(--text-muted)' }}>
+                    {model.description || '—'}
+                  </td>
+                  <td style={styles.td}>
+                    <span style={styles.mono}>
+                      {(model.sizeInBytes / (1024 * 1024)).toFixed(2)} MB
+                    </span>
+                  </td>
+                  <td style={{ ...styles.td, textAlign: 'right' }}>
+                    <button onClick={() => startEdit(model)} style={styles.linkBtn}>
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(model._id)}
+                      style={styles.linkBtnDanger}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 const styles = {
+  tableWrap: {
+    background: 'var(--panel)',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
+    overflow: 'hidden',
+  },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
-    background: '#fff',
   },
   th: {
     textAlign: 'left',
-    padding: '10px',
-    borderBottom: '2px solid #eee',
+    padding: '12px 16px',
+    fontFamily: 'var(--mono)',
+    fontSize: '0.7rem',
+    letterSpacing: '0.06em',
+    textTransform: 'uppercase',
+    color: 'var(--text-muted)',
+    borderBottom: '1px solid var(--border)',
   },
   td: {
-    padding: '10px',
-    borderBottom: '1px solid #eee',
+    padding: '12px 16px',
+    borderBottom: '1px solid var(--border)',
+    fontSize: '0.9rem',
+  },
+  mono: {
+    fontFamily: 'var(--mono)',
+    fontSize: '0.78rem',
+    color: 'var(--text-muted)',
+  },
+  editInput: {
+    padding: '6px 8px',
+    width: '100%',
+  },
+  linkBtn: {
+    background: 'none',
+    border: 'none',
+    color: 'var(--text-muted)',
+    cursor: 'pointer',
+    fontSize: '0.85rem',
+    marginLeft: '14px',
+    padding: 0,
+  },
+  linkBtnAccent: {
+    background: 'none',
+    border: 'none',
+    color: 'var(--accent-2)',
+    cursor: 'pointer',
+    fontSize: '0.85rem',
+    padding: 0,
+  },
+  linkBtnDanger: {
+    background: 'none',
+    border: 'none',
+    color: 'var(--danger)',
+    cursor: 'pointer',
+    fontSize: '0.85rem',
+    marginLeft: '14px',
+    padding: 0,
+  },
+  empty: {
+    border: '1px dashed var(--border)',
+    borderRadius: '10px',
+    padding: '32px',
+    textAlign: 'center',
+    color: 'var(--text-muted)',
   },
 };

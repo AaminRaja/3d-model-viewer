@@ -1,5 +1,3 @@
-// Run this once locally to generate ADMIN_PASSWORD_HASH for your .env file.
-// Usage: node generateAdminHash.js yourPlainPassword
 const bcrypt = require('bcryptjs');
 
 const plainPassword = process.argv[2];

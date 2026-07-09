@@ -3,8 +3,6 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
-// Single-admin setup: credentials come from environment variables.
-// ADMIN_PASSWORD_HASH is a bcrypt hash — generate it once with bcrypt and store the hash, not the plain password.
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
